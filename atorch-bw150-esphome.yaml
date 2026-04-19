@@ -47,13 +47,12 @@ tuya:
         - lambda: |-
             id(battery_number).publish_state(x+1);
     # Limit time
-    # - sensor_datapoint: 110
-    #   datapoint_type: int
-    #   then:
-    #     - lambda: |-
-    #         uint32_t time_min = ceil(((double)x / 100) * 60);
-    #         ESP_LOGI("main", "limit time changed %d", time_min);
-    #         id(limit_time).publish_state(time_min);
+    - sensor_datapoint: 110
+      datapoint_type: int
+      then:
+        - lambda: |-
+            uint32_t time_min = ceil((x / 100.0) * 60.0);
+            id(limit_time).publish_state(time_min);
 
 sensor:
   # Voltage
@@ -215,20 +214,19 @@ number:
       - lambda: |-
           id(tuya_device).set_integer_datapoint_value(107, x);
   # Limit time
-  # - platform: template
-  #   name: Limit time
-  #   id: limit_time
-  #   unit_of_measurement: min
-  #   icon: mdi:timer-outline
-  #   optimistic: true
-  #   step: 1
-  #   min_value: 0
-  #   max_value: 5999
-  #   set_action:
-  #     - lambda: |-
-  #         uint32_t time_val = ((double)x / 60) * 100;
-  #         ESP_LOGI("main", "limit time set %d", time_val);
-  #         id(tuya_device).set_integer_datapoint_value(110, time_val);
+  - platform: template
+    name: Limit time
+    id: limit_time
+    unit_of_measurement: min
+    icon: mdi:timer-outline
+    optimistic: true
+    step: 1
+    min_value: 0
+    max_value: 5999
+    set_action:
+      - lambda: |-
+          uint32_t time_val = ceil((x / 60.0) * 100.0);
+          id(tuya_device).set_integer_datapoint_value(110, time_val);
 
 switch:
   # Load enabled

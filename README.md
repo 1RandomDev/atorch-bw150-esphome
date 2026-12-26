@@ -54,8 +54,6 @@ The BW150 desktop app and firmware can be found [here](http://en.atorch.cn/NewsD
 The existing Tuya based WiFi module (small standing PCB next to the buzzer) needs to be removed before continuing with the conversion. With small modifications to the script the original module can also be reused instead of an ESP8266.
 
 ## List of discovered Tuya data points
-If you have an idea what DP 115 and 120 are used for, feel free to open an issue.
-
 DP&nbsp;Id | Type | Description | Prescaler | Writable
 -- | -- | -- | -- | --
 101 | Integer | Cur voltage (V) | / 100 |
@@ -67,15 +65,15 @@ DP&nbsp;Id | Type | Description | Prescaler | Writable
 107 | Integer | Screen brightness 1-9, not readable | | X
 108 | Enum | Operating mode 0-8. Starting with CC, same order as in the main menu. |  | X
 109 | Integer | Set value (dependent on operating mode) | / 100 | X
-110 | Integer | Limit time (h), *conversion needs further testing* | / 100 | X
+110 | Integer | Limit time (h). The MCU truncates to full minutes. Reports the remaining time while the load is running. Only set while the load is off. | / 100 | X
 111 | Integer | Charge cutoff voltage (V) | / 100 | X
 112 | Integer | Discharge cutoff voltage (V) | / 100| X
 113 | Integer | CPU temperature (°C) | / 10 | 
 114 | Integer | MOSFET temperature (°C) | / 10 | 
+115 | | Not implemented in the current firmware. | | 
 116 | Enum | Selected battery number | + 1 | X
-115 | | *unknown, probably not readable* | | X
 117 | Integer | Temp limit ext. sensor (°C) |  | X
 118 | Integer | External sensor temperature (°C) |  | 
 119 | Boolean | Clear capacity and energy measurements | | X
-120 | Integer | *unknown* |  | X
+120 | Integer | "Fan open temperature" in Smart Life. Saves its value, but has no effect in the current firmware. The fan speed increases at a fixed temperature of 50°C. |  | X
 121 | Integer | Temp limit MOSFET (°C) |  | X

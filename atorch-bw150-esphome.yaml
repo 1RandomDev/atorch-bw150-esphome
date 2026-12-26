@@ -37,6 +37,12 @@ uart:
     rx_pin: RX # RX1 for CB2S
     baud_rate: 115200
 
+globals:
+  # Last raw limit time sent to the MCU, -1 if no echo is pending
+  - id: limit_time_echo
+    type: int
+    initial_value: '-1'
+
 tuya:
   id: tuya_device
   on_datapoint_update:
@@ -51,8 +57,13 @@ tuya:
       datapoint_type: int
       then:
         - lambda: |-
-            uint32_t time_min = ceil((x / 100.0) * 60.0);
-            id(limit_time).publish_state(time_min);
+            // The MCU first echoes the raw value that was sent, ignore it
+            if (x == id(limit_time_echo)) {
+              id(limit_time_echo) = -1;
+              return;
+            }
+            // Remaining time in 1/100 h, truncated by the MCU
+            id(limit_time).publish_state((x * 3 + 4) / 5);
 
 sensor:
   # Voltage
@@ -225,7 +236,9 @@ number:
     max_value: 5999
     set_action:
       - lambda: |-
-          uint32_t time_val = ceil((x / 60.0) * 100.0);
+          // Round up, because the MCU truncates to full minutes
+          int time_val = ((int) x * 5 + 2) / 3;
+          id(limit_time_echo) = time_val;
           id(tuya_device).set_integer_datapoint_value(110, time_val);
 
 switch:

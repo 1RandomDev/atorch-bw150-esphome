@@ -1,3 +1,4 @@
 .esphome/
 secrets.yaml
 *.custom.yaml
+__pycache__

@@ -17,25 +17,49 @@ logger:
   baud_rate: 0 # disable serial logging since we only have one port
   level: INFO
 
+# The network is set up in the captive portal and saved on the device
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
   min_auth_mode: WPA2 # Remove for CB2S
+  # Opens only at boot and only if no network is saved
+  ap:
+    ssid: Atorch BW150 Setup
+    # Never open because a saved network is unreachable
+    ap_timeout: 0s
+  on_connect:
+    - mqtt.enable:
+
+captive_portal:
 
 ota:
   platform: esphome
   password: !secret ota_password
 
 mqtt:
+  # Started once WiFi is connected, otherwise it restarts the device after 15 minutes without a connection
+  enable_on_boot: false
   broker: !secret mqtt_host
   username: !secret mqtt_username
   password: !secret mqtt_password
   discovery_unique_id_generator: mac
 
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [tuya_wifi_reset]
+
 uart:
+    id: mcu_uart
     tx_pin: TX # TX1 for CB2S
     rx_pin: RX # RX1 for CB2S
     baud_rate: 115200
+
+# Handles the WiFi reset in the settings of the device: erases the saved network and opens the captive portal
+tuya_wifi_reset:
+  id: mcu_wifi_reset
+  uart_id: mcu_uart
+  # The access point closes after this time if no network was set up, the device then shows WiFi as not connected
+  portal_timeout: 5min
 
 globals:
   # Last raw limit time sent to the MCU, -1 if no echo is pending
@@ -45,6 +69,7 @@ globals:
 
 tuya:
   id: tuya_device
+  uart_id: mcu_wifi_reset
   on_datapoint_update:
     # Battery number
     - sensor_datapoint: 116

@@ -21,7 +21,7 @@ Instructions and examples on how to convert Tuya enabled electronic loads from A
   - RST to VCC preferably via 10k
   - ENABLE to VCC preferably via 10k
   - GPIO15 to GND preferably via 10k
-- Turn on the device and wait for the blue WiFi symbol to appear in the upper right corner of the screen
+- Turn on the device, [connect it to your WiFi](#connecting-to-your-wifi) if you haven't done so yet, and wait for the blue WiFi symbol to appear in the upper right corner of the screen
 
 ## Flashing ESPHome
 First we need to prepare the ESPHome software and flash the ESP8266-12F. This can likely not be done in circuit since the serial lines are hardwired to the electronic loads CPU.
@@ -40,7 +40,12 @@ cp secrets.yaml.sample secrets.yaml
 esphome run atorch-bw150-esphome.yaml
 ```
 
-Before soldering the module, verify that it's connected to your WiFi and you're able to upload OTA updates.
+Before soldering the module, [connect it to your WiFi](#connecting-to-your-wifi) and verify that you're able to upload OTA updates.
+
+## Connecting to your WiFi
+While no network is saved, the device opens the access point `Atorch BW150 Setup` when it is powered on. Connect to it with a phone, select your network on the page that opens (or visit `http://192.168.4.1`) and enter the password. The access point closes after 5 minutes if no network is set up.
+
+To change the network, use "WIFI Reset" in the settings of the device. This erases the saved network and opens the access point again. It never opens on its own while a network is saved, even if that network is unreachable or the password was wrong.
 
 ## Extra steps for Atorch DL24
 > [!IMPORTANT]

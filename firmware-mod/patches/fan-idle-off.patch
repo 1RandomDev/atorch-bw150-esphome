@@ -1,0 +1,28 @@
+# Turn the fan off while the device is idle
+#
+# Firmware: BW150 1.1.0
+#
+# The original firmware keeps the fan at 20 % while the countdown of
+# "Enter Standby Time" is running, so whenever the device is not in standby. The
+# firmware of the DL24 does not do this. This patch removes the condition.
+#
+# Everything else stays the same: the fan runs while the load is on, gets faster
+# from 50 C, runs at full speed above 80 C, 9.95 A or 99.5 W, and keeps cooling
+# after the load is turned off until the temperature is below 50 C.
+#
+# Function: 0x01E3DBEA fan control, called once per second
+# Variables: 0x3FEC (byte) = load is on, 0x41D0 (byte) = another reason to run,
+# 0x419C (float) = temperature, 0x8B4 (byte) = seconds until standby
+
+@ 01E3DC14 fan control, reasons to run below 50 C
+  c0ffa0080000  mov r0,#0x8a0
+- 4561          lb.u r5,[r0 + 0x14]         seconds until standby
++ 0570          mov r5,#0x0
+  04f6bc81      lw r4,[r8 + 0x1bc]          temperature
+  c1ff00004842  mov r1,#0x42480000          50.0
+  4008          mov r0,r4
+  80f33b39      call 0x01e44ea2             compare
+  f0ef09c0      jgt r0,#-0x1,0x01e3dc42     50 C or more: fan on
+  e0fd6007      or r0,r7,r6
+  50ba          or r0,r5
+  61ffff090300  jmnz r0,#0xff,0x01e3dc42    any reason: fan on, otherwise off

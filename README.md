@@ -55,24 +55,23 @@ The default firmware of the DL24 doesn't include WiFi support; therefore, we fir
 
 The BW150 desktop app and firmware can be found [here](http://en.atorch.cn/NewsDetail.aspx?ID=84). After downloading the files, follow the firmware update instructions in the app. If the DL24 is not recognized, check if you have the new hardware variant.
 
-Unlike the DL24 firmware, the BW150 firmware keeps the fan running while the device is idle. See [Optional: Fan patch](#optional-fan-patch) for a fixed version.
+Unlike the DL24 firmware, the BW150 firmware keeps the fan running while the device is idle. See [Optional: Firmware patches](#optional-firmware-patches) for a fixed version.
 
 ## Extra steps for Atorch BW150
 The existing Tuya based WiFi module (small standing PCB next to the buzzer) needs to be removed before continuing with the conversion. With small modifications to the script the original module can also be reused instead of an ESP8266.
 
-## Optional: Fan patch
-With the official BW150 firmware V1.1.0, the fan runs at 20% speed whenever the device is not in standby, even if the load is off and cool. The DL24 firmware doesn't do this.
+## Optional: Firmware patches
+With the official BW150 firmware V1.1.0, the fan runs at 20% speed whenever the device is not in standby, even if the load is off and cool. The DL24 firmware doesn't do this. Bluetooth is always on and can't be turned off.
 
-This patched firmware turns the fan off while the load is off and the temperature is below 50°C. The fan behavior is otherwise unchanged.
+[firmware-mod](firmware-mod/README.md) contains documented patches for both, and a script to apply them to the official firmware:
+- **fan-idle-off** turns the fan off while the load is off and the temperature is below 50°C. The fan behavior is otherwise unchanged.
+- **bluetooth-off** disables the unauthenticated Bluetooth API. The Atorch app and PC software can no longer connect over Bluetooth.
 
-**Download prebuilt binary:** [BW150-6321-APP-1-1-0-UPP-fanfix.bin](fan-patch/BW150-6321-APP-1-1-0-UPP-fanfix.bin)
+**Download prebuilt binary:**
+- [Only the fan patch](firmware-mod/BW150-6321-APP-1-1-0-UPP-fanfix.bin)
+- [Fan patch and Bluetooth off](firmware-mod/BW150-6321-APP-1-1-0-UPP-fanfix-nobluetooth.bin)
 
-Flash it with the BW150 desktop app in the same way as the official firmware. You can always, flash the official version again.
-
-Alternatively, you can create the patched file yourself from the official V1.1.0 firmware using the [patch script](fan-patch/patch_bw150_fan.py):
-```sh
-python3 fan-patch/patch_bw150_fan.py BW150-6321-APP-1-1-0-UPP.bin BW150-6321-APP-1-1-0-UPP-fanfix.bin
-```
+Flash it with the BW150 desktop app in the same way as the official firmware. You can always flash the official version again.
 
 ## List of discovered Tuya data points
 DP&nbsp;Id | Type | Description | Prescaler | Writable

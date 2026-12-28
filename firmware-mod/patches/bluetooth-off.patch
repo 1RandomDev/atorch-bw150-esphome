@@ -1,0 +1,26 @@
+# Turn Bluetooth off
+#
+# Firmware: BW150 1.1.0
+#
+# The original firmware always starts Bluetooth, there is no setting for it. This
+# patch skips the start: the Bluetooth controller task ("btctrler") and the
+# Bluetooth stack task ("btstack") are never created, so nothing is sent or
+# received.
+#
+# The display, the measurement, the load control, USB and the UART to the WiFi
+# module do not use these tasks. The function that sends the measured values to
+# the app (0x01E0B894) is still called. It sends nothing without a connection.
+#
+# Function: 0x01E45F76 btstack_init, called once from the start of the application
+# Variable (byte): 0xE40 = 1 while the Bluetooth stack is starting. The stack task
+# sets it back to 0. The firmware does not enter its sleep mode while it is 1. This
+# is not the standby of the menu, which only changes the brightness of the screen.
+
+@ 01E45F9E btstack_init, after the version messages
+  c0ff400e0000  mov r0,#0xe40
+  0c60          sb r4,[r0 + 0x0]            keep this: 0xE40 stays 1, no sleep mode
+- 81f36dd8      call 0x01e81084             create the controller task
++ 1118          goto 0x01e45fca             go to the end of the function
++ 0000          nop
+  0318          goto 0x01e45fb2             from here on: wait for the controller,
+  2070          mov r0,#0x2                 create the stack task (not reached)
